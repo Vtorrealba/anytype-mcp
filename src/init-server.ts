@@ -1,4 +1,7 @@
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { randomUUID } from "node:crypto";
+import type { Express } from "express";
 import axios from "axios";
 import fs from "node:fs";
 import path from "node:path";
@@ -53,4 +56,22 @@ export async function initProxy(specPath: string) {
 
   await proxy.connect(new StdioServerTransport());
   console.error("Anytype MCP Server running on stdio");
+}
+
+export async function initProxyHttp(app: Express, specPath: string) {
+  console.error("Initializing Anytype MCP Server (HTTP)...");
+  const openApiSpec = await loadOpenApiSpec(specPath);
+  const proxy = new MCPProxy("Anytype API", openApiSpec);
+
+  const transport = new StreamableHTTPServerTransport({
+    sessionIdGenerator: () => randomUUID(),
+  });
+  await proxy.connect(transport);
+
+  // Handle all MCP requests on the /message endpoint
+  app.use("/message", async (req, res) => {
+    await transport.handleRequest(req, res);
+  });
+
+  console.error("Anytype MCP Server initialized with HTTP transport");
 }

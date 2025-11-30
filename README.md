@@ -132,6 +132,35 @@ npm run build
 npm link
 ```
 
+### Running in HTTP Mode
+
+The server also supports HTTP transport using StreamableHTTP protocol, which is useful for web-based integrations or custom clients:
+
+```bash
+# Start HTTP server with default settings (localhost:3000)
+npm run start:http
+
+# Or with custom host and port
+PORT=8080 HOST=0.0.0.0 npm run start:http
+
+# Development mode with auto-reload
+npm run dev:http
+```
+
+The MCP endpoint will be available at `http://{host}:{port}/message`.
+
+**Environment Variables:**
+- `PORT` - Server port (default: 3000)
+- `HOST` - Server host (default: 127.0.0.1)
+- `OPENAPI_MCP_HEADERS` - JSON string of headers for Anytype API authentication (required)
+
+**Example:**
+```bash
+OPENAPI_MCP_HEADERS='{"Authorization":"Bearer YOUR_API_KEY", "Anytype-Version":"2025-05-20"}' \
+PORT=3000 \
+npm run start:http
+```
+
 ## Contribution
 
 Thank you for your desire to develop Anytype together!

@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
   "name": "io.github.anyproto/anytype-mcp",
-  "description": "Official MCP server for Anytype API - your encrypted, local and collaborative wiki.",
+  "description": "Official MCP server for Anytype API - your encrypted, local and collaborative wiki. Supports both stdio and HTTP (StreamableHTTP) transports.",
   "status": "active",
   "repository": {
     "url": "https://github.com/anyproto/anytype-mcp",

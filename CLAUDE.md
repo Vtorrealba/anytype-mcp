@@ -6,7 +6,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Development
 - `npm install -D` - Install all dependencies including devDependencies
-- `npm run dev` - Start the development server with file watching (uses tsx watch)
+- `npm run dev` - Start the development server with file watching (uses tsx watch, stdio transport)
+- `npm run dev:http` - Start the HTTP development server with file watching (StreamableHTTP transport)
+- `npm run start:http` - Start the HTTP server (StreamableHTTP transport)
 - `npm run build` - Build the TypeScript project and generate CLI binary (bin/cli.mjs)
 
 ### Testing
@@ -50,7 +52,10 @@ This is an MCP (Model Context Protocol) server that bridges Anytype's API with A
 **Server Initialization (`src/init-server.ts`)**
 - Loads OpenAPI spec from URL (default: local Anytype API) or file
 - Initializes the MCP proxy with the spec
-- Connects to stdio transport for communication
+- Supports two transport modes:
+  - **stdio transport** (`initProxy`): For standard input/output communication (default)
+  - **HTTP transport** (`initProxyHttp`): For StreamableHTTP over Express server
+- HTTP mode uses session-based stateful connections with UUID session IDs
 
 ### Key Design Patterns
 
@@ -61,6 +66,36 @@ This is an MCP (Model Context Protocol) server that bridges Anytype's API with A
 3. **Operation Mapping**: Each OpenAPI operation becomes an MCP tool with a naming convention: `{tag}-{operationId}`.
 
 4. **Schema Caching**: The parser maintains a cache of resolved schemas to handle circular references and improve performance.
+
+## Transport Configuration
+
+The server supports two transport modes:
+
+### Stdio Transport (Default)
+- Used by default when running `npm run dev` or the CLI
+- Communicates via standard input/output
+- Ideal for local MCP clients like Claude Desktop
+
+### HTTP Transport (StreamableHTTP)
+- Available via `npm run dev:http` or `npm run start:http`
+- Runs an Express server on configurable host and port
+- Supports both SSE streaming and direct HTTP responses
+- Uses stateful session management with UUID-based session IDs
+- MCP endpoint: `http://{host}:{port}/message`
+
+**Environment Variables for HTTP mode:**
+- `PORT` - Server port (default: 3000)
+- `HOST` - Server host (default: 127.0.0.1)
+- `OPENAPI_MCP_HEADERS` - JSON string of headers for Anytype API (required for both transports)
+
+**Example usage:**
+```bash
+# Start HTTP server on custom port
+PORT=8080 npm run start:http
+
+# Start on all interfaces
+HOST=0.0.0.0 PORT=3000 npm run start:http
+```
 
 ## Testing Strategy
 
